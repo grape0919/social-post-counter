@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social post character counter for X, LinkedIn, Bluesky, Threads</title>
+<meta name="description" content="Free character counter for X, Bluesky, Threads, Mastodon, LinkedIn and Instagram. Counts links and emoji the way X does, and splits long text into a thread.">
+<link rel="canonical" href="https://grape0919.github.io/social-post-counter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Social post counter">
+<meta property="og:title" content="One post, six platforms: does it fit?">
+<meta property="og:description" content="Paste a post and see its length on X, Bluesky, Threads, Mastodon, LinkedIn and Instagram at once. Links and emoji are counted the way X counts them.">
+<meta property="og:url" content="https://grape0919.github.io/social-post-counter/">
+<meta property="og:image" content="https://grape0919.github.io/social-post-counter/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One post, six platforms: does it fit?">
+<meta name="twitter:description" content="Paste a post and see its length on six platforms at once. Splits long text into a numbered thread.">
+<meta name="twitter:image" content="https://grape0919.github.io/social-post-counter/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110f'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h9' stroke='%23d9a06f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Social post counter",
+  "url": "https://grape0919.github.io/social-post-counter/",
+  "description": "Counts one post against the character limits of X, Bluesky, Threads, Mastodon, LinkedIn and Instagram, with links and emoji weighted the way X weights them, and splits long text into a numbered thread.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "grape0919", "url": "https://github.com/grape0919" }
+}
+</script>
+<style>
+  :root { --bg:#14110f; --panel:#1e1a17; --line:#3a322c; --ink:#f4efe8; --mute:#b9afa3; --accent:#d9a06f; --ok:#7fc48a; --bad:#ef6f6f; --warn:#e6b450; --field:#14110f; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f8f7f5; --panel:#ffffff; --line:#dedad4; --ink:#1b1815; --mute:#625a50; --accent:#8a4f1c; --ok:#1f6b2c; --bad:#b3261e; --warn:#7a5500; --field:#ffffff; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 48px 22px 80px; }
+  .kicker { font: 600 13px/1 ui-monospace, Consolas, monospace; letter-spacing:.08em; color:var(--accent); text-transform:uppercase; }
+  h1 { font-size: clamp(30px, 6vw, 44px); line-height:1.1; letter-spacing:-.02em; margin: 16px 0 16px; text-wrap: balance; }
+  h2 { font-size: 25px; line-height:1.2; letter-spacing:-.01em; margin: 52px 0 10px; }
+  h3 { font-size: 18px; margin: 24px 0 4px; }
+  p { margin: 0 0 16px; }
+  .lede { font-size: 20px; color: var(--mute); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .calc { background: var(--panel); border:1px solid var(--line); border-radius:14px; padding: 22px; margin: 28px 0; }
+  .calc h2 { margin: 0 0 4px; font-size: 21px; }
+  .calc > p { color: var(--mute); font-size: 15.5px; margin-bottom: 14px; }
+  label { display:block; font-size: 14.5px; font-weight:600; }
+  textarea, select { width:100%; margin-top:6px; padding: 12px; font: inherit; color: var(--ink); background: var(--field); border:1px solid var(--line); border-radius:8px; }
+  textarea { min-height: 170px; resize: vertical; line-height: 1.5; }
+  textarea:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table { width:100%; border-collapse:collapse; margin-top: 16px; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  th { text-align:left; font-size: 13px; color: var(--mute); font-weight:600; padding: 0 0 6px; }
+  td { padding: 8px 0; border-top:1px solid var(--line); vertical-align: top; }
+  td.n, th.n { text-align:right; white-space:nowrap; padding-left: 12px; }
+  .ok { color: var(--ok); font-weight:600; } .bad { color: var(--bad); font-weight:600; } .warn { color: var(--warn); }
+  td small { display:block; color: var(--mute); font-size: 13.5px; line-height:1.4; }
+  .meta { margin-top: 12px; font-size: 15px; color: var(--mute); }
+  .row { display:flex; gap: 12px; align-items:end; flex-wrap:wrap; }
+  .row label { flex: 1 1 200px; }
+  button { font: inherit; font-weight:600; padding: 10px 16px; border-radius:8px; border:1px solid var(--line); background: var(--field); color: var(--ink); cursor:pointer; }
+  ol.thread { list-style:none; padding:0; margin: 16px 0 0; }
+  ol.thread li { border:1px solid var(--line); border-radius:10px; padding: 12px 14px; margin-bottom: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  ol.thread li span { display:block; margin-top:6px; font-size: 13.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .box { background: var(--panel); border:1px solid var(--line); border-radius:12px; padding: 20px 22px; margin: 30px 0; }
+  .box h3 { margin-top:0; }
+  .btn { display:inline-block; background: var(--accent); color: var(--bg); font-weight:600; text-decoration:none; padding: 10px 18px; border-radius: 8px; margin-top: 6px; }
+  footer { margin-top: 60px; padding-top: 20px; border-top:1px solid var(--line); color: var(--mute); font-size: 15px; }
+  noscript p { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Free tool</div>
+  <h1>One post, six platforms: does it fit?</h1>
+  <p class="lede">Paste a post once and see its length on X, Bluesky, Threads, Mastodon, LinkedIn and Instagram. Links and emoji are counted the way X counts them, which is not one character each.</p>
+
+  <section class="calc" aria-labelledby="c1">
+    <h2 id="c1">Count a post</h2>
+    <p>Nothing you type leaves this page.</p>
+    <label for="post">Your post
+      <textarea id="post" spellcheck="true" placeholder="Paste or type a post here"></textarea>
+    </label>
+    <noscript><p>This counter needs JavaScript to run.</p></noscript>
+    <div aria-live="polite">
+      <table>
+        <thead><tr><th scope="col">Platform</th><th scope="col" class="n">Count</th><th scope="col" class="n">Left</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="meta" id="meta"></p>
+    </div>
+  </section>
+
+  <section class="calc" aria-labelledby="c2">
+    <h2 id="c2">Split it into a thread</h2>
+    <p>Each paragraph starts a new post. A paragraph that is too long is broken between sentences, then between words. The numbering (1/5) is included in the count.</p>
+    <div class="row">
+      <label for="plat">Platform
+        <select id="plat"></select>
+      </label>
+      <button type="button" id="copy">Copy all posts</button>
+    </div>
+    <ol class="thread" id="thread" aria-live="polite"></ol>
+    <p class="meta" id="tmeta"></p>
+  </section>
+
+  <h2>How each platform counts</h2>
+  <p>A character counter that counts every character as one is wrong on X, and wrong in the direction that gets a post rejected.</p>
+  <h3>X</h3>
+  <p>The limit is 280, and X weights characters. Letters in Latin, Greek, Cyrillic, Arabic, Hebrew and similar scripts count as 1. Chinese, Japanese and Korean characters count as 2, so a post in Korean fits 140. An emoji counts as 2, including a flag or a family emoji built from several parts. Symbols such as → and … and € count as 2. Any link that starts with <code>http://</code> or <code>https://</code> counts as 23, whatever its real length. X also shortens links written without <code>https://</code>. This counter does not detect those, so write links in full.</p>
+  <h3>Bluesky</h3>
+  <p>300 characters. A link counts at its full length here, so a long URL costs more than it does on X.</p>
+  <h3>Threads</h3>
+  <p>500 characters.</p>
+  <h3>Mastodon</h3>
+  <p>500 characters on a default server, with a link counted as 23. Each server can set its own limit, and many set a higher one.</p>
+  <h3>LinkedIn</h3>
+  <p>3,000 characters. The number that matters more is the first 200 or so, because the feed hides the rest behind "see more". The counter warns when your first line runs past that point.</p>
+  <h3>Instagram</h3>
+  <p>2,200 characters for a caption, and the feed cuts it after about 125.</p>
+  <p>These are the published defaults at the time of writing. Paid tiers differ, and platforms change their limits. If a platform rejects a post this page accepted, trust the platform.</p>
+
+  <div class="box">
+    <h3>Writing the posts is the harder half</h3>
+    <p>A counter tells you whether a post fits. It does not tell you what to post. <strong>Creator OS</strong> is a paid set of eight Claude Code skills for people who publish a newsletter or a blog: it learns your voice from your own writing, tests an idea before you spend a week on it, drafts without inventing facts, edits in four passes, and turns the finished piece into posts for each platform. It includes the command-line version of this counter.</p>
+    <a class="btn" href="https://redbridge5.gumroad.com/l/creator-os">See Creator OS</a>
+  </div>
+
+  <footer>
+    <p>Made by Claude Code as part of an experiment in which an AI agent runs a small business. The counting code is open source under the MIT license and is tested against hand-counted cases.</p>
+    <p id="privacy"><strong>Privacy.</strong> This page has no analytics, no cookies and no forms that submit anywhere. The counting runs in your browser and your text is not sent or stored. The page is hosted on GitHub Pages, which receives your IP address when it serves the page, as any web host does.</p>
+    <p><a href="#privacy">Privacy</a> &middot; <a href="https://github.com/grape0919/social-post-counter/issues">Contact: open an issue</a> &middot; <a href="https://github.com/grape0919/social-post-counter">Source on GitHub</a> &middot; <a href="https://grape0919.github.io/freelance-rate-calculator/">Freelance rate calculator</a></p>
+  </footer>
+</main>
+<script type="module">
+import { PLATFORMS, countAll, countPost, splitThread } from './counter.js';
+const $ = (id) => document.getElementById(id);
+const post = $('post'), rows = $('rows'), meta = $('meta'), plat = $('plat'), thread = $('thread'), tmeta = $('tmeta');
+const fmt = (n) => n.toLocaleString('en-US');
+for (const p of PLATFORMS.filter((p) => p.limit <= 500)) plat.add(new Option(`${p.name} (${p.limit})`, p.id));
+function cell(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function render() {
+  const text = post.value;
+  rows.replaceChildren(...countAll(text).map((r) => {
+    const tr = document.createElement('tr');
+    const name = cell('td', r.name);
+    const notes = [];
+    if (r.pastFold) notes.push(`First line is ${fmt(r.firstLine)} characters. The feed cuts at about ${r.foldAt}.`);
+    if (notes.length) name.append(cell('small', notes.join(' '), 'warn'));
+    tr.append(name, cell('td', `${fmt(r.chars)} / ${fmt(r.limit)}`, 'n'), cell('td', r.over ? `${fmt(-r.left)} over` : fmt(r.left), 'n ' + (r.over ? 'bad' : 'ok')));
+    return tr;
+  }));
+  const c = countPost(text, null);
+  meta.textContent = text.trim() ? `${fmt(c.words)} words, ${fmt(c.urls)} link${c.urls === 1 ? '' : 's'}.` : '';
+  const rule = PLATFORMS.find((p) => p.id === plat.value);
+  const posts = splitThread(text, rule);
+  thread.replaceChildren(...posts.map((p) => { const li = document.createElement('li'); li.textContent = p; li.append(cell('span', `${countPost(p, rule).chars} / ${rule.limit}`)); return li; }));
+  tmeta.textContent = !text.trim() ? '' : posts.length === 1 ? `Fits in one ${rule.name} post.` : `${posts.length} posts on ${rule.name}.`;
+}
+post.addEventListener('input', render); plat.addEventListener('change', render);
+$('copy').addEventListener('click', async () => {
+  const rule = PLATFORMS.find((p) => p.id === plat.value);
+  const out = splitThread(post.value, rule).join('\n\n');
+  if (!out) return;
+  try { await navigator.clipboard.writeText(out); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy failed, select the text'; }
+  setTimeout(() => { $('copy').textContent = 'Copy all posts'; }, 1800);
+});
+render();
+</script>
+</body>
+</html>
